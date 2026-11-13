@@ -1,0 +1,52 @@
+# What every pull request must prove before review: format, validity, the module's tests and the policy.
+# No job reaches the cluster or the state store, and nothing is applied from a pull request.
+# OpenTofu track: copy this file to .github/workflows/terraform.yaml.
+name: terraform
+on:
+  pull_request:
+    paths: ["**.tf", "**.tfvars", "**.tftest.hcl", "**/.terraform.lock.hcl", "policy/**", ".github/workflows/terraform.yaml"]
+permissions:
+  contents: read
+concurrency:
+  group: terraform-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+jobs:
+  static:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [envs/dev, envs/prod]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: 1.13.9
+          tofu_wrapper: false
+      - name: Format
+        run: tofu fmt -check -recursive -diff
+      - name: Init without the backend
+        run: tofu -chdir=${{ matrix.dir }} init -backend=false -lockfile=readonly
+      - name: Validate
+        run: tofu -chdir=${{ matrix.dir }} validate -no-color
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: 1.13.9
+          tofu_wrapper: false
+      - run: tofu -chdir=modules/team-namespace init -backend=false
+      - run: tofu -chdir=modules/team-namespace test -no-color
+  policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker run --rm -v "$PWD:/project" -w /project openpolicyagent/conftest:v0.71.1@sha256:0e77cdf7c1fcde035f3c579e4aaa6664ee2a8be5777eaa9af9f520cdd02280c0 test --parser hcl2 --ignore '\.terraform' -p policy envs modules

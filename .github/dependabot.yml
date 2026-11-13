@@ -1,0 +1,8 @@
+# Proposes provider upgrades as pull requests, with the lock file already updated.
+# OpenTofu track: package-ecosystem: opentofu
+version: 2
+updates:
+  - package-ecosystem: terraform
+    directories: ["/envs/dev", "/envs/prod"]
+    schedule:
+      interval: weekly

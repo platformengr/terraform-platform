@@ -1,0 +1,6 @@
+# Who must review a change under each path. In a company the owner is a team, such as @your-org/platform-team.
+# envs/dev/ is left out on purpose: a product team may propose its own quota there.
+/modules/    @YOUR_GITHUB_USER
+/envs/prod/  @YOUR_GITHUB_USER
+/state/      @YOUR_GITHUB_USER
+/.github/    @YOUR_GITHUB_USER

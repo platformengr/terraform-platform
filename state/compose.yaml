@@ -1,0 +1,18 @@
+# The state store: an S3-compatible server (Versity S3 Gateway) on your laptop. Owned by the platform team.
+# Terraform's S3 backend talks to it on 127.0.0.1:9000. Credentials come from state/.env, which is never committed.
+name: tfstate
+services:
+  s3:
+    image: versity/versitygw:v1.11.0@sha256:8319a530d08d537426e2f855bae5280709795dc73a3f0c347973ef915d6343c5
+    # A folder under /data is a bucket, so the bucket exists before the server starts.
+    entrypoint: ["sh", "-c", "mkdir -p /data/tfstate && exec versitygw --port :9000 posix /data"]
+    environment:
+      ROOT_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?set it in state/.env}
+      ROOT_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?set it in state/.env}
+    ports:
+      - "127.0.0.1:9000:9000"   # the S3 API Terraform talks to, reachable from your machine only
+    volumes:
+      - data:/data
+    restart: unless-stopped
+volumes:
+  data: {}

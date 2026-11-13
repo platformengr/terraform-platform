@@ -1,0 +1,8 @@
+# The course cluster: one node, enough for Terraform's objects (nothing is scheduled). Owned by the platform team.
+# A separate cluster from the other courses on purpose: Terraform must be the only owner of the namespaces it manages.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: tf                       # the kube context becomes kind-tf
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5

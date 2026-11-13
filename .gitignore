@@ -1,0 +1,15 @@
+# Provider and module downloads (module 01)
+.terraform/
+# State never goes to Git (modules 01 and 03)
+*.tfstate
+*.tfstate.*
+# A saved plan holds the same secrets as state
+tfplan
+*.tfplan
+crash.log
+# Local overrides (module 02)
+*.auto.tfvars
+# The state store's credentials (module 03)
+state/.env
+# A reusable module does not pin exact provider versions (module 06)
+modules/**/.terraform.lock.hcl
